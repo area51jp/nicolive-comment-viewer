@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ニコ生コメントビュアー - 配信者向け</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="design-default theme-dark">
+  <div class="app">
+    <nav class="menubar">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger" data-menu="file">ファイル</button>
+        <div class="menu-dropdown" id="menuFile">
+          <div class="menu-dropdown-inner">
+            <button type="button" id="exportTxtBtn" class="btn btn-small btn-block">TXT出力</button>
+            <button type="button" id="exportCsvBtn" class="btn btn-small btn-block">CSV出力</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger" data-menu="view">表示</button>
+        <div class="menu-dropdown" id="menuView">
+          <div class="menu-dropdown-inner">
+            <label class="menu-option">
+              <input type="checkbox" id="alwaysOnTop">
+              <span>常に前面</span>
+            </label>
+            <label class="menu-option">
+              <span>フォント</span>
+              <select id="fontSize">
+                <option value="12">小</option>
+                <option value="14">中</option>
+                <option value="16" selected>大</option>
+                <option value="18">特大</option>
+              </select>
+            </label>
+            <label class="menu-option">
+              <span>デザイン</span>
+              <select id="design">
+                <option value="default" selected>今のデザイン</option>
+                <option value="2ch">2ch風デザイン</option>
+                <option value="pop">可愛いPOPなデザイン</option>
+              </select>
+            </label>
+            <label class="menu-option menu-option-design-theme">
+              <span>テーマ</span>
+              <select id="theme">
+                <option value="dark" selected>ダーク</option>
+                <option value="light">ライト</option>
+              </select>
+            </label>
+            <label class="menu-option">
+              <span>スクロール速度</span>
+              <select id="scrollSpeed">
+                <option value="0">即時</option>
+                <option value="100">速い</option>
+                <option value="300" selected>普通</option>
+                <option value="500">遅い</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger" data-menu="tts">読み上げ</button>
+        <div class="menu-dropdown" id="menuTts">
+          <div class="menu-dropdown-inner menu-dropdown-wide">
+            <label class="menu-option">
+              <input type="checkbox" id="ttsEnabled">
+              <span>読み上げする</span>
+            </label>
+            <label class="menu-option">
+              <input type="checkbox" id="ttsHighlightOnly">
+              <span>ハイライトのコメントのみ読み上げ</span>
+            </label>
+            <label class="menu-option">
+              <span>エンジン</span>
+              <select id="ttsEngine">
+                <option value="browser">ブラウザ</option>
+                <option value="voicevox">VOICEVOX</option>
+              </select>
+            </label>
+            <label class="menu-option" id="ttsSpeakerLabel">
+              <span>話者</span>
+              <select id="ttsSpeaker">
+                <option value="1">読み込み中...</option>
+              </select>
+            </label>
+            <hr class="menu-hr">
+            <div class="menu-section-label">VOICEVOX 設定</div>
+            <label class="menu-option menu-option-column">
+              <span>API URL</span>
+              <input type="text" id="voicevoxUrl" placeholder="127.0.0.1:50021" class="menu-input">
+            </label>
+            <label class="menu-option menu-option-column">
+              <span>プログラムの場所</span>
+              <div class="menu-input-row">
+                <input type="text" id="voicevoxPath" placeholder="自動検出または手動で指定" class="menu-input">
+                <button type="button" id="voicevoxDetectBtn" class="btn btn-small">自動検出</button>
+              </div>
+            </label>
+            <label class="menu-option">
+              <input type="checkbox" id="voicevoxAutoLaunch" checked>
+              <span>起動時にVOICEVOXを自動起動</span>
+            </label>
+            <div class="menu-option">
+              <button type="button" id="voicevoxLaunchBtn" class="btn btn-small">VOICEVOX を起動</button>
+            </div>
+            <hr class="menu-hr">
+            <div class="menu-section-label">読み上げの詳細</div>
+            <label class="menu-option">
+              <span>速度</span>
+              <input type="range" id="ttsSpeed" min="0.5" max="2" step="0.1" value="1"> <span id="ttsSpeedVal" class="menu-val">1.0</span>
+            </label>
+            <label class="menu-option">
+              <span>ピッチ</span>
+              <input type="range" id="ttsPitch" min="-0.15" max="0.15" step="0.01" value="0"> <span id="ttsPitchVal" class="menu-val">0</span>
+            </label>
+            <label class="menu-option">
+              <span>音量</span>
+              <input type="range" id="ttsVolume" min="0.5" max="2" step="0.1" value="1"> <span id="ttsVolumeVal" class="menu-val">1.0</span>
+            </label>
+            <label class="menu-option">
+              <span>最大文字数</span>
+              <input type="number" id="ttsMaxChars" min="50" max="500" value="200" class="menu-input-num">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger" data-menu="settings">設定</button>
+        <div class="menu-dropdown" id="menuSettings">
+          <div class="menu-dropdown-inner menu-dropdown-wide">
+            <div class="menu-section-label">一般</div>
+            <label class="menu-option">
+              <input type="checkbox" id="settingRememberProgramId" checked>
+              <span>前回の放送IDを記憶</span>
+            </label>
+            <label class="menu-option">
+              <input type="checkbox" id="settingAutoScroll" checked>
+              <span>自動スクロール</span>
+            </label>
+            <label class="menu-option">
+              <span>コメント最大表示数</span>
+              <input type="number" id="settingMaxComments" value="200" min="50" max="1000" step="50" class="menu-input-num">
+            </label>
+            <hr class="menu-hr">
+            <div class="menu-section-label">NG設定</div>
+            <label class="menu-option">
+              <input type="checkbox" id="settingNgEnabled" checked>
+              <span>NGワードを有効にする</span>
+            </label>
+            <label class="menu-option menu-option-column">
+              <span>NGワード（カンマ区切り）</span>
+              <input type="text" id="settingNgWords" placeholder="NGワードを入力" class="menu-input">
+            </label>
+            <hr class="menu-hr">
+            <div class="menu-section-label">表示</div>
+            <label class="menu-option">
+              <input type="checkbox" id="settingShowUserName" checked>
+              <span>ユーザーIDでユーザー名を表示</span>
+            </label>
+            <hr class="menu-hr">
+            <div class="menu-section-label">コテハン登録</div>
+            <div class="menu-option-column" style="gap:0.4rem;">
+              <div class="menu-input-row">
+                <input type="text" id="settingKotehanId" placeholder="user:12345 または ハッシュ" class="menu-input">
+                <input type="text" id="settingKotehanName" placeholder="表示名" class="menu-input">
+              </div>
+              <button type="button" id="settingKotehanAdd" class="btn btn-small">追加</button>
+              <div id="settingKotehanList" class="menu-kotehan-list"></div>
+            </div>
+            <hr class="menu-hr">
+            <div class="menu-section-label">キーボードショートカット</div>
+            <div class="menu-shortcuts">
+              <div class="menu-shortcut-row"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 接続</div>
+              <div class="menu-shortcut-row"><kbd>Esc</kbd> 切断</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger" data-menu="help">ヘルプ</button>
+        <div class="menu-dropdown" id="menuHelp">
+          <div class="menu-dropdown-inner">
+            <button type="button" id="helpUsageBtn" class="btn btn-small btn-block">使い方</button>
+            <button type="button" id="helpAboutBtn" class="btn btn-small btn-block">バージョン情報</button>
+            <button type="button" id="helpCheckUpdateBtn" class="btn btn-small btn-block">アップデートを確認</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">▶</span>
+        <h1>ニコ生コメントビュアー</h1>
+        <span class="badge">配信者向け</span>
+      </div>
+      <div class="header-controls">
+        <div class="input-group">
+          <input type="text" id="programId" placeholder="lv / ch ID" autocomplete="off">
+          <button id="connectBtn" class="btn btn-primary">
+            <span class="btn-text">接続</span>
+            <span class="btn-loading" hidden>接続中...</span>
+          </button>
+          <button id="disconnectBtn" class="btn btn-secondary" disabled>切断</button>
+        </div>
+        <div class="program-info" id="programInfo">
+          <span id="programTitle">-</span>
+          <span id="programStatus" class="status-badge"></span>
+        </div>
+        <div class="header-stats" id="headerStats">
+          <span class="header-stat" title="来場者数"><span class="header-stat-label">来場</span><span id="statWatchCount">-</span></span>
+          <span class="header-stat" title="アクティブ数"><span class="header-stat-label">アクティブ</span><span id="statActiveCount">-</span></span>
+          <span class="header-stat" title="コミュニティレベル"><span class="header-stat-label">Lv</span><span id="statCommunityLevel">-</span></span>
+        </div>
+        <div class="status" id="status">
+          <span class="status-dot"></span>
+          <span class="status-text">未接続</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="searchInput" placeholder="コメント検索..." class="search-input">
+        <input type="text" id="filterUser" placeholder="ユーザーIDでフィルタ" class="filter-input">
+        <input type="text" id="ngWords" placeholder="NGワード（カンマ区切り）" class="ng-input">
+        <input type="text" id="highlightWords" placeholder="ハイライト（カンマ区切り）" class="highlight-input">
+      </div>
+    </div>
+
+    <main class="main">
+      <div class="comment-area">
+        <div class="comment-container" id="commentContainer">
+          <div class="comment-placeholder" id="commentPlaceholder">
+            <p>放送IDを入力して「接続」をクリック</p>
+          </div>
+          <div class="comment-scroll-inner">
+            <div class="pinned-comments" id="pinnedComments"></div>
+            <div class="comment-list" id="commentList"></div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="stats-panel">
+            <div class="stat-item">
+              <span class="stat-label">コメント数</span>
+              <span class="stat-value" id="commentCount">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">ピン留め</span>
+              <span class="stat-value" id="pinnedCount">0</span>
+            </div>
+          </div>
+          <div class="options-panel">
+            <label class="option">
+              <input type="checkbox" id="autoScroll" checked>
+              <span>自動スクロール</span>
+            </label>
+            <label class="option">
+              <input type="number" id="maxComments" value="200" min="50" max="1000" step="50">
+              <span>最大表示数</span>
+            </label>
+          </div>
+          <div class="ranking-panel">
+            <h4>投稿数ランキング</h4>
+            <div id="userRanking" class="user-ranking"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="helpModal" class="help-modal" hidden aria-hidden="true">
+    <div class="help-modal-backdrop"></div>
+    <div class="help-modal-content">
+      <div class="help-modal-header">
+        <h2 id="helpModalTitle">ヘルプ</h2>
+        <button type="button" class="help-modal-close" id="helpModalClose" aria-label="閉じる">&times;</button>
+      </div>
+      <div class="help-modal-body" id="helpModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    function closeAll() {
+      var el = document.querySelectorAll('.menu-item');
+      for (var i = 0; i < el.length; i++) el[i].classList.remove('is-open');
+    }
+    document.addEventListener('mousedown', function(ev) {
+      var t = ev.target;
+      if (t.closest && t.closest('.menu-trigger')) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var item = t.closest('.menu-item');
+        if (item) {
+          var open = item.classList.contains('is-open');
+          closeAll();
+          if (!open) item.classList.add('is-open');
+        }
+      } else if (!t.closest || !t.closest('.menubar')) closeAll();
+    }, true);
+    document.addEventListener('click', function(ev) {
+      if (!ev.target.closest || !ev.target.closest('.menubar')) closeAll();
+    }, true);
+    document.addEventListener('mousedown', function(ev) {
+      if (ev.target.closest && ev.target.closest('.menu-dropdown')) ev.stopPropagation();
+    }, true);
+  })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=12.0
+httpx>=0.27.0
+pywebview>=4.0
+# NDGRClient (Git がなくても zip からインストール可能)
+https://github.com/tsukumijima/NDGRClient/archive/master.zip
